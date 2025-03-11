@@ -1,3 +1,5 @@
+using QuestionnAiRe.Caching;
+
 namespace QuestionnAiRe;
 
 public sealed class SimpleResponseTest
@@ -47,9 +49,9 @@ public sealed class SimpleResponseTest
 
     private async Task When_Model_GetResponse(ModelId id)
     {
-        using var inferer = await _models.CreateInfererAsync(id).ConfigureAwait(false);
+        using var lease = await _models.RequestInfererAsync(id).ConfigureAwait(false);
 
-        _response = await inferer
+        _response = await lease.Value
             .InferAsync(_inferenceContext)
             .AggregateAsync((l, r) => l + r, ContextToken)
             .ConfigureAwait(false);
