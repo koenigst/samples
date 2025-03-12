@@ -2,41 +2,18 @@ using QuestionnAiRe.Caching;
 
 namespace QuestionnAiRe;
 
-public sealed class SimpleResponseTest
+public sealed class SimpleResponseTest(
+    ITestContextAccessor testContext,
+    ModelCache models)
+    : InferenceTestBase(testContext, models)
 {
-    #region state
-
-    private readonly ITestContextAccessor _testContext;
-    private readonly ModelCache _models;
-
-    private readonly InferenceContext _inferenceContext = new()
-    {
-        MaxTokens = 256,
-    };
-
-    private string _response;
-
-    private CancellationToken ContextToken => _testContext.Current.CancellationToken;
-
-    #endregion
-
-    #region lifecycle
-
-    public SimpleResponseTest(ITestContextAccessor testContext, ModelCache models)
-    {
-        _testContext = testContext;
-        _models = models;
-    }
-
-    #endregion
-
     [Theory]
-    [InlineData(ModelId.Small)]
-    [InlineData(ModelId.Medium)]
+    [MemberData(nameof(Models))]
     public async Task PrintLoremIpsum(ModelId id)
     {
+        Given_Model(id);
         Given_Prompt_ForLorem();
-        await When_Model_GetResponse(id);
+        await When_Model_GetResponse();
         Then_Response_ContainsLorem();
     }
 
@@ -44,22 +21,12 @@ public sealed class SimpleResponseTest
 
     private void Given_Prompt_ForLorem()
     {
-        _inferenceContext.Parts = [new(PromptPartType.Request, "Write 2 sentences of lorem ipsum")];
-    }
-
-    private async Task When_Model_GetResponse(ModelId id)
-    {
-        using var lease = await _models.RequestInfererAsync(id).ConfigureAwait(false);
-
-        _response = await lease.Value
-            .InferAsync(_inferenceContext)
-            .AggregateAsync((l, r) => l + r, ContextToken)
-            .ConfigureAwait(false);
+        InferenceContext.Parts.Add(new(PromptPartType.Request, "Write 2 sentences of lorem ipsum"));
     }
 
     private void Then_Response_ContainsLorem()
     {
-        Assert.Contains("lorem ipsum dolor", _response, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("lorem ipsum dolor", Response, StringComparison.OrdinalIgnoreCase);
     }
 
     #endregion

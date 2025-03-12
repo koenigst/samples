@@ -7,7 +7,7 @@ public interface IInferer
 
 public class InferenceContext
 {
-    public IList<PromptPart> Parts { get; set; } = [];
+    public IList<PromptPart> Parts { get; init; } = [];
 
     public int? MaxTokens { get; set; }
 }
