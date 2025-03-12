@@ -15,7 +15,7 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
 
     public ModelCache()
     {
-        NativeLibraryConfig.All.WithLogCallback((_, s) => { TestContext.Current.TestOutputHelper?.Write(s); });
+        NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l > LLamaLogLevel.Debug) { TestContext.Current.TestOutputHelper?.Write(s); } });
 
         _handler = new();
         _processor = new(_handler);

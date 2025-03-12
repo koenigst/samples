@@ -20,28 +20,31 @@ public sealed partial class IntegrateRagTest(
 
     #region implementation
 
-    private const string Preamble =
+    private const string SearchInstructions =
         """
-        You can can retrieve additional information on a topic by adding a leading <|search_start|> followed by the query and then <|search_end|>.
-        The additional information will be returned with a leading <|result_start|> followed by the data and then <|result_end|>.
+        If the user asks a question do not answer it.
+        Instead search for additional information.
+        You can search for additional information on a topic by adding a 
+        leading <|search_start|> followed by the user question and then <|search_end|>.
+        Stop output after <|search_end|> by adding an <|im_end|>.
         
-        ## Example for a search
+        Here are some examples of searches:
+        
+        ## Example 1
         
         <|im_start|>user<|im_sep|>What colour is the sky?<|im_end|>
-        <|im_start|>assistant<|im_sep|><|search_start|>colour sky<|search_end|><|im_end|>
+        <|im_start|>assistant<|im_sep|><|search_start|>What colour is the sky?<|search_end|><|im_end|>
         
-        ## Example for a result
+        ## Example 2
         
-        <|im_start|>user<|im_sep|>What colour is the sky?<|im_end|>
-        <|im_start|>assistant<|im_sep|><|search_start|>colour sky<|search_end|><|im_end|>
-        <|im_start|>user<|im_sep|>What colour is the sky?<|im_end|>
-        <|im_start|>assistant<|im_sep|><|result_start|>blue<|result_end|>The sky is blue<|im_end|>
+        <|im_start|>user<|im_sep|>What time is it now?<|im_end|>
+        <|im_start|>assistant<|im_sep|><|search_start|>What time is it now?<|search_end|><|im_end|>
         """;
 
     private void Given_Prompt_Initial()
     {
-        InferenceContext.Parts.Add(new(PromptPartType.Instructions, Preamble));
-        InferenceContext.Parts.Add(new(PromptPartType.Request, "What colour is an orange?"));
+        InferenceContext.Parts.Add(new(PromptPartType.Instructions, SearchInstructions));
+        InferenceContext.Parts.Add(new(PromptPartType.Request, "What temperature is boiling water?"));
     }
 
     private void Then_Response_ContainsRequest()

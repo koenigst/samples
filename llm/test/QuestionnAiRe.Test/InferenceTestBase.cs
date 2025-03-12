@@ -66,6 +66,8 @@ public abstract class InferenceTestBase(
             .InferAsync(InferenceContext)
             .AggregateAsync((l, r) => l + r, ContextToken)
             .ConfigureAwait(false);
+
+        testContext.Current.TestOutputHelper?.WriteLine(Response);
     }
 
     protected async ValueTask<IInferer> Helper_EnsureInferer()
