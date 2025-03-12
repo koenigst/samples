@@ -46,6 +46,13 @@ internal static class Programme
             <|im_start|>assistant<|im_sep|>
             """;
 
+        const string promptGri1 =
+            """
+            <|im_start|>user<|im_sep|>
+            Verzell mir e gschicht vo de bündner bergä, als ob du en bündner bergbuur wärsch.<|im_end|>
+            <|im_start|>assistant<|im_sep|>
+            """;
+
         const string prompt3 = "USER: Write 2 sentences of lorem ipsum ASSISTANT: ";
         const string prompt4 = "USER: Write a sentence of lorem ipsum\nASSISTANT: ";
 
@@ -53,7 +60,7 @@ internal static class Programme
 
         var allCharactersWatch = Stopwatch.StartNew();
         var isFirst = true;
-        await foreach (var message in executor.InferAsync(promptPhi1, inferenceParameters).ConfigureAwait(false))
+        await foreach (var message in executor.InferAsync(promptGri1, inferenceParameters).ConfigureAwait(false))
         {
             if (isFirst)
             {

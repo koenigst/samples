@@ -31,7 +31,7 @@ public sealed class ConstrainedContainer<T> : ILeaser
 
         return ReferenceEquals(replaced, current)
             ? updated
-            : throw new InvalidOperationException("Cannot change value with old lease.");
+            : throw new InvalidOperationException("Cannot change the value with an old lease.");
     }
 
     void ILeaser.Release(object lease)
