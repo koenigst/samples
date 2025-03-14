@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using LLama;
 using LLama.Native;
+using QuestionnAiRe.Inference;
 
 [assembly: AssemblyFixture(typeof(QuestionnAiRe.Caching.ModelCache))]
 
@@ -15,6 +16,12 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
 
     public ModelCache()
     {
+        var libraryPath = Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "llm/library",
+            "llama.dll"));
+
+        NativeLibraryConfig.LLama.WithLibrary(libraryPath);
         NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l > LLamaLogLevel.Debug) { TestContext.Current.TestOutputHelper?.Write(s); } });
 
         _handler = new();
@@ -25,7 +32,7 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
     public async Task<Lease<IInferer>> RequestInfererAsync(ModelId id)
     {
         var lease = await _processor.RequestAsync(id).ConfigureAwait(false);
-        var inferer = lease.Value.Id.CreateInferer(lease.Value.Context);
+        var inferer = lease.Value.Id.CreateInferer(lease.Value.Weights, lease.Value.Context);
         return lease.With(inferer);
     }
 
@@ -132,12 +139,13 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
     private sealed class ContextContainer(ModelId id, LLamaWeights weights, LLamaContext context) : IDisposable
     {
         public ModelId Id { get; } = id;
+        public LLamaWeights Weights { get; } = weights;
         public LLamaContext Context { get; } = context;
 
         public void Dispose()
         {
             Context.Dispose();
-            weights.Dispose();
+            Weights.Dispose();
         }
     }
 }

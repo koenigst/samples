@@ -1,4 +1,5 @@
 using QuestionnAiRe.Caching;
+using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
 

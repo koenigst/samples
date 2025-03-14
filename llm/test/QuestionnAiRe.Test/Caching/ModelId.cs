@@ -1,12 +1,13 @@
 using LLama;
 using LLama.Common;
+using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe.Caching;
 
 public enum ModelId
 {
-    Small,
     Medium,
+    MediumInstruct,
 }
 
 public static class ModelIdExtensions
@@ -15,8 +16,8 @@ public static class ModelIdExtensions
     {
         var path = id switch
         {
-            ModelId.Small => FilePaths.GetModel("model_small.gguf"),
-            ModelId.Medium => FilePaths.GetModel("model_medium.gguf"),
+            ModelId.Medium => FilePaths.GetModel("phi4_medium.gguf"),
+            ModelId.MediumInstruct => FilePaths.GetModel("phi4_mini_instruct_unsloth_medium.gguf"),
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown value."),
         };
 
@@ -26,12 +27,12 @@ public static class ModelIdExtensions
         };
     }
 
-    public static IInferer CreateInferer(this ModelId id, LLamaContext context)
+    public static IInferer CreateInferer(this ModelId id, LLamaWeights weights, LLamaContext context)
     {
         return id switch
         {
-            ModelId.Small => new WizardLmInferer(context),
             ModelId.Medium => new PhiInferer(context),
+            ModelId.MediumInstruct => new PhiMiniInferer(new StatelessExecutor(weights, new ModelParams(""))),
             _ => throw new InvalidOperationException($"Unknown value {id}."),
         };
     }

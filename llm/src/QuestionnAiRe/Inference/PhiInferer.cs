@@ -1,7 +1,7 @@
 using System.Text;
 using LLama;
 
-namespace QuestionnAiRe;
+namespace QuestionnAiRe.Inference;
 
 public sealed class PhiInferer(LLamaContext context) : InfererBase(context)
 {

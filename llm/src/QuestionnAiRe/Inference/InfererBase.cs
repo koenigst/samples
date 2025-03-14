@@ -1,11 +1,15 @@
 using LLama;
+using LLama.Abstractions;
 using LLama.Common;
 
-namespace QuestionnAiRe;
+namespace QuestionnAiRe.Inference;
 
-public abstract class InfererBase(LLamaContext context) : IInferer
+public abstract class InfererBase(ILLamaExecutor executor) : IInferer
 {
-    private readonly InteractiveExecutor _executor = new(context);
+    protected InfererBase(LLamaContext context)
+        : this(new InteractiveExecutor(context))
+    {
+    }
 
     protected abstract string AntiPrompt { get; }
 
@@ -21,7 +25,7 @@ public abstract class InfererBase(LLamaContext context) : IInferer
             parameters.MaxTokens = tokens;
         }
 
-        return _executor.InferAsync(ToPrompt(context), parameters);
+        return executor.InferAsync(ToPrompt(context), parameters);
     }
 
     protected abstract string ToPrompt(InferenceContext context);

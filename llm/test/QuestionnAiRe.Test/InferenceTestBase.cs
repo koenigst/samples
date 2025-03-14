@@ -1,4 +1,5 @@
 using QuestionnAiRe.Caching;
+using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
 
@@ -27,8 +28,8 @@ public abstract class InferenceTestBase(
 
     public static IEnumerable<TheoryDataRow<ModelId>> Models =>
     [
-        ModelId.Small,
         ModelId.Medium,
+        ModelId.MediumInstruct,
     ];
 
     #endregion

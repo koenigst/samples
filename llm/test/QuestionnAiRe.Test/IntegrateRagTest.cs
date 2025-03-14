@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using QuestionnAiRe.Caching;
+using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
 
@@ -28,6 +29,18 @@ public sealed partial class IntegrateRagTest(
         Then_Response_ContainsSearchResult();
     }
 
+    [Theory]
+    [MemberData(nameof(Models))]
+    public async Task MultiTurn(ModelId id)
+    {
+        Given_Model(id);
+        Given_Prompt_Initial();
+        await When_Model_GetResponse();
+        When_Prompt_AddSearchResult();
+        await When_Model_GetResponse();
+        Then_Response_ContainsSearchResult();
+    }
+
     #region implementation
 
     private const string SearchInstructions =
@@ -41,29 +54,35 @@ public sealed partial class IntegrateRagTest(
         Stop output after <|search_end|>.
         """;
 
+    private const string Question = "How many legs does a Hill Giant have?";
+
+    private const string InstructionsWithResult =
+        $"""
+         {SearchInstructions}
+
+         Question:
+         {Question}
+         Additional information:
+         A Hill Giant is a huge creature.
+         It has fifteen arms, 165 legs, and three heads.
+         It lives in caves and simple huts.
+         """;
+
     private void Given_Prompt_Initial()
     {
         InferenceContext.Parts.Add(new(PromptPartType.Instructions, SearchInstructions));
-        InferenceContext.Parts.Add(new(PromptPartType.Request, "What temperature is boiling water?"));
+        InferenceContext.Parts.Add(new(PromptPartType.Request, Question));
     }
 
     private void Given_Prompt_WithSearchResult()
     {
-        const string question = "How many legs does a Hill Giant have?";
-        const string instructionsWithResult =
-            $"""
-             {SearchInstructions}
-             
-             Question:
-             {question}
-             Additional information:
-             A Hill Giant is a huge creature.
-             It has fifteen arms, 165 legs, and three heads.
-             It lives in caves and simple huts.
-             """;
+        InferenceContext.Parts.Add(new(PromptPartType.Instructions, InstructionsWithResult));
+        InferenceContext.Parts.Add(new(PromptPartType.Request, Question));
+    }
 
-        InferenceContext.Parts.Add(new(PromptPartType.Instructions, instructionsWithResult));
-        InferenceContext.Parts.Add(new(PromptPartType.Request, question));
+    private void When_Prompt_AddSearchResult()
+    {
+        InferenceContext.Parts[0] = new(PromptPartType.Instructions, InstructionsWithResult);
     }
 
     private void Then_Response_ContainsSearch()

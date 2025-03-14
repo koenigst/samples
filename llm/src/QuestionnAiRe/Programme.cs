@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using LLama;
 using LLama.Common;
+using LLama.Native;
+using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
 
@@ -8,19 +10,25 @@ internal static class Programme
 {
     public static async Task Main(string[] args)
     {
+        var libraryPath = Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "llm/library",
+            "llama.dll"));
+        NativeLibraryConfig.LLama.WithLibrary(libraryPath);
+
         const string defaultPrompt = "gri";
-        var prompt = args is [var p, ..] && string.IsNullOrWhiteSpace(p) ? p: defaultPrompt;
+        var prompt = args is [var p, ..] && !string.IsNullOrWhiteSpace(p) ? p : defaultPrompt;
 
         var firstCharacterWatch = Stopwatch.StartNew();
 
-        var modelParameters = new ModelParams(FilePaths.GetModel("model_medium.gguf"))
+        var modelParameters = new ModelParams(FilePaths.GetModel("phi4_mini_instruct_unsloth_medium.gguf"))
         {
-            GpuLayerCount = -1,
+            GpuLayerCount = 20,
         };
 
         using var weights = await LLamaWeights.LoadFromFileAsync(modelParameters).ConfigureAwait(false);
         using var context = new LLamaContext(weights, modelParameters);
-        var inferer = new PhiInferer(context);
+        var inferer = new PhiMiniInferer(new StatelessExecutor(weights, modelParameters));
 
         var inferenceContext = new InferenceContext
         {
