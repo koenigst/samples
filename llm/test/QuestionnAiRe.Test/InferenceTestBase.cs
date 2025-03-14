@@ -32,6 +32,11 @@ public abstract class InferenceTestBase(
         ModelId.MediumInstruct,
     ];
 
+    public static IEnumerable<TheoryDataRow<ModelId>> ModelsWithTools =>
+    [
+        ModelId.MediumInstruct,
+    ];
+
     #endregion
 
     #region lifecycle

@@ -14,16 +14,20 @@ public static class ModelIdExtensions
 {
     public static ModelParams ToParams(this ModelId id)
     {
-        var path = id switch
+        var modelName = id switch
         {
-            ModelId.Medium => FilePaths.GetModel("phi4_medium.gguf"),
-            ModelId.MediumInstruct => FilePaths.GetModel("phi4_mini_instruct_unsloth_medium.gguf"),
+            ModelId.Medium => "phi4_medium.gguf",
+            ModelId.MediumInstruct => "phi4_mini_instruct_unsloth_medium.gguf",
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown value."),
         };
 
-        return new(path)
+        return new(FilePaths.GetModel(modelName))
         {
-            GpuLayerCount = -1,
+            GpuLayerCount = id switch
+            {
+                ModelId.MediumInstruct => 5,
+                _ => -1,
+            },
         };
     }
 
@@ -32,7 +36,7 @@ public static class ModelIdExtensions
         return id switch
         {
             ModelId.Medium => new PhiInferer(context),
-            ModelId.MediumInstruct => new PhiMiniInferer(new StatelessExecutor(weights, new ModelParams(""))),
+            ModelId.MediumInstruct => new PhiMiniInferer(new StatelessExecutor(weights, context.Params)),
             _ => throw new InvalidOperationException($"Unknown value {id}."),
         };
     }
