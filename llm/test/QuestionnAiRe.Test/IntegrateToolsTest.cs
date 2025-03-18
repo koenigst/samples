@@ -1,4 +1,8 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using LLama;
+using LLama.Native;
+using LLama.Sampling;
 using QuestionnAiRe.Caching;
 using QuestionnAiRe.Inference;
 
@@ -9,6 +13,24 @@ public sealed partial class IntegrateToolsTest(
     ModelCache models)
     : InferenceTestBase(testContext, models)
 {
+    #region state
+
+    private const string SearchInstructions = "You are a kind and helpfull assistant that uses the provided tools.";
+    private const string Question = "How many legs does a Hill Giant have?";
+    private const string CreatureSearchFunctionName = "search_creature";
+    private const string CreatureSearchNameParameterName = "name";
+
+    private static ToolDescription CreatureSearch => new()
+    {
+        Name = CreatureSearchFunctionName,
+        Description = "Searches for additional information about creatures such as animals and fantasy beeing.",
+        Parameters = new Dictionary<string, ToolParameterDescription>
+        {
+            { CreatureSearchNameParameterName, ToolParameterDescription.Create<string>("The name of the creature.") },
+        },
+    };
+
+    #endregion
     [Theory]
     [MemberData(nameof(ModelsWithTools))]
     public async Task ToolCallGenerated(ModelId id)
@@ -24,53 +46,12 @@ public sealed partial class IntegrateToolsTest(
     public async Task ToolResultIncorporated(ModelId id)
     {
         Given_Model(id);
-        Given_Prompt_WithSearchResult();
-        await When_Model_GetResponse();
-        Then_Response_ContainsSearchResult();
-    }
-
-    [Theory]
-    [MemberData(nameof(ModelsWithTools))]
-    public async Task MultiTurn(ModelId id)
-    {
-        Given_Model(id);
-        Given_Prompt_Initial();
-        await When_Model_GetResponse();
-        When_Prompt_AddSearchResult();
+        Given_Prompt_WithToolResult();
         await When_Model_GetResponse();
         Then_Response_ContainsSearchResult();
     }
 
     #region implementation
-
-    private const string SearchInstructions =
-        """
-        You are an assistant that uses the provided tools.
-        """;
-
-    private static ToolDescription CreatureSearch => new()
-    {
-        Name = "search_creature",
-        Description = "Searches for additional information about creatures such as animals and fantasy beeing.",
-        Parameters = new Dictionary<string, ToolParameterDescription>
-        {
-            { "name", ToolParameterDescription.Create<string>("The name of the creature.") },
-        },
-    };
-
-    private const string Question = "How many legs does a Hill Giant have?";
-
-    private const string InstructionsWithResult =
-        $"""
-         {SearchInstructions}
-
-         Question:
-         {Question}
-         Additional information:
-         A Hill Giant is a huge creature.
-         It has fifteen arms, 165 legs, and three heads.
-         It lives in caves and simple huts.
-         """;
 
     private void Given_Prompt_Initial()
     {
@@ -79,20 +60,24 @@ public sealed partial class IntegrateToolsTest(
         InferenceContext.Tools = [CreatureSearch,];
     }
 
-    private void Given_Prompt_WithSearchResult()
+    private void Given_Prompt_WithToolResult()
     {
-        InferenceContext.Parts.Add(new(PromptPartType.Instructions, InstructionsWithResult));
+        InferenceContext.Parts.Add(new(PromptPartType.Instructions, SearchInstructions));
         InferenceContext.Parts.Add(new(PromptPartType.Request, Question));
+        InferenceContext.Tools = [CreatureSearch,];
     }
 
     private void When_Prompt_AddSearchResult()
     {
-        InferenceContext.Parts[0] = new(PromptPartType.Instructions, InstructionsWithResult);
     }
 
     private void Then_Response_ContainsSearch()
     {
-        Assert.Matches(Helper_CreateSearchRegex(), Response);
+        var calls = JsonSerializer.Deserialize<IReadOnlyList<ToolCall>>(Response);
+        var call = Assert.Single(calls);
+        Assert.Multiple(
+            () => Assert.Equal(CreatureSearchFunctionName, call.Name),
+            () => Assert.Equal("Hill Giant", Assert.IsType<JsonElement>(Assert.Contains(CreatureSearchNameParameterName, call.Parameters)).Deserialize<string>(), StringComparer.OrdinalIgnoreCase));
     }
 
     private void Then_Response_ContainsSearchResult()

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using LLama.Abstractions;
 
 namespace QuestionnAiRe.Inference;
@@ -12,9 +13,16 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
     private const string ToolStart = $"{Leading}tool{Trailing}";
     private const string ToolEnd = $"{Leading}/tool{Trailing}";
 
+    private static JsonSerializerOptions SerializerOptions { get; } = new() { Converters = { new TypeConverter(), }, };
+
     protected override string AntiPrompt => End;
 
     protected override string ToPrompt(InferenceContext context)
+    {
+        return ConvertToPrompt(context);
+    }
+
+    public static string ConvertToPrompt(InferenceContext context)
     {
         var builder = new StringBuilder();
 
@@ -43,7 +51,7 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
 
     private static string Format(IEnumerable<ToolDescription> tools)
     {
-        return JsonSerializer.Serialize(tools);
+        return JsonSerializer.Serialize(tools, SerializerOptions);
     }
 
     private static string ToPromptType(PromptPartType type)
@@ -55,5 +63,24 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
             PromptPartType.Response => "assistant",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown value."),
         };
+    }
+
+    private sealed class TypeConverter : JsonConverter<Type>
+    {
+        public override Type? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Write(Utf8JsonWriter writer, Type value, JsonSerializerOptions options)
+        {
+            var type = value switch
+            {
+                _ when value == typeof(string) => "str",
+                _ => throw new NotSupportedException($"{value} is not supported."),
+            };
+
+            writer.WriteStringValue(type);
+        }
     }
 }
