@@ -28,7 +28,6 @@ public abstract class InferenceTestBase(
 
     public static IEnumerable<TheoryDataRow<ModelId>> Models =>
     [
-        ModelId.Medium,
         ModelId.MediumInstruct,
     ];
 

@@ -32,14 +32,16 @@ internal static class Programme
 
         var inferenceContext = new InferenceContext
         {
+            Instructions = prompt switch
+            {
+                "knight" => new() { Content = "You are a medieval knight and must provide explanations to modern people.", },
+                _ => null,
+            },
             MaxTokens = 256,
             Parts = prompt switch
             {
                 "gri" => [new(PromptPartType.Request, "Verzell mir e gschicht vo de bündner bergä, als ob du en bündner bergbuur wärsch."),],
-                "knight" => [
-                    new(PromptPartType.Instructions, "You are a medieval knight and must provide explanations to modern people."),
-                    new(PromptPartType.Request, "How should I explain the Internet?"),
-                ],
+                "knight" => [new(PromptPartType.Request, "How should I explain the Internet?"),],
                 _ => throw new InvalidOperationException($"Unknown prompt {prompt}."),
             },
         };

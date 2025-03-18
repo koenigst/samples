@@ -7,20 +7,28 @@ public interface IInferer
 
 public sealed class InferenceContext
 {
-    public string? Instructions { get; init; }
-
-    public IReadOnlyList<ToolDescription> Tools { get; set; } = [];
+    public InferenceInstructions? Instructions { get; set; }
 
     public IList<PromptPart> Parts { get; init; } = [];
 
     public int? MaxTokens { get; set; }
 }
 
-public record struct PromptPart(PromptPartType Type, string Content);
+public sealed class InferenceInstructions
+{
+    public required string Content { get; set; }
+
+    public IReadOnlyList<ToolDescription> Tools { get; set; } = [];
+}
+
+public sealed record PromptPart(PromptPartType Type, string Content)
+{
+    public IReadOnlyList<ToolCall> ToolCalls { get; init; }
+    public ToolResponseIdentity? ToolResponse { get; init; }
+}
 
 public enum PromptPartType
 {
-    Instructions,
     Request,
     Response,
     Tool,
@@ -50,4 +58,10 @@ public sealed class ToolCall
     public required string Name { get; init; }
     public required IReadOnlyDictionary<string, object> Parameters { get; init; }
     public Guid? Id { init; get; }
+}
+
+public sealed class ToolResponseIdentity
+{
+    public required string Name { get; init; }
+    public required Guid Id { init; get; }
 }

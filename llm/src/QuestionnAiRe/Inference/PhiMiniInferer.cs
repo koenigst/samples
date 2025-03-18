@@ -12,6 +12,8 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
     private const string End = $"{Leading}end{Trailing}";
     private const string ToolStart = $"{Leading}tool{Trailing}";
     private const string ToolEnd = $"{Leading}/tool{Trailing}";
+    private const string ToolCallStart = $"{Leading}toolcall{Trailing}";
+    private const string ToolCallEnd = $"{Leading}/toolcall{Trailing}";
 
     private static JsonSerializerOptions SerializerOptions { get; } = new() { Converters = { new TypeConverter(), }, };
 
@@ -26,14 +28,33 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
     {
         var builder = new StringBuilder();
 
-        foreach (var (i, part) in context.Parts.Index())
+        if (context.Instructions is { } instructions)
+        {
+            AppendRole(builder, "system");
+            builder.Append(instructions.Content).AppendLine();
+
+            if (instructions.Tools is [_, ..] tools)
+            {
+                builder.Append(ToolStart).Append(Format(tools)).Append(ToolEnd).AppendLine();
+            }
+        }
+
+        foreach (var part in context.Parts)
         {
             AppendType(builder, part.Type);
-            builder.Append(part.Content).AppendLine();
 
-            if (i == 0 && part.Type == PromptPartType.Instructions && context.Tools.Any())
+            if (part.ToolResponse is { } response)
             {
-                builder.Append(ToolStart).Append(Format(context.Tools)).Append(ToolEnd).AppendLine();
+                builder.Append(Format(part.Content, response)).AppendLine();
+            }
+            else
+            {
+                builder.Append(part.Content).AppendLine();
+            }
+
+            if (part.ToolCalls is [_, ..] calls)
+            {
+                builder.Append(ToolCallStart).Append(Format(calls)).Append(ToolCallEnd).AppendLine();
             }
 
             builder.Append(End).AppendLine();
@@ -46,7 +67,12 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
 
     private static void AppendType(StringBuilder builder, PromptPartType type)
     {
-        builder.Append(Leading).Append(ToPromptType(type)).Append(Trailing).AppendLine();
+        AppendRole(builder, ToRole(type));
+    }
+
+    private static void AppendRole(StringBuilder builder, string role)
+    {
+        builder.Append(Leading).Append(role).Append(Trailing).AppendLine();
     }
 
     private static string Format(IEnumerable<ToolDescription> tools)
@@ -54,13 +80,30 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
         return JsonSerializer.Serialize(tools, SerializerOptions);
     }
 
-    private static string ToPromptType(PromptPartType type)
+    private static string Format(IEnumerable<ToolCall> calls)
+    {
+        return JsonSerializer.Serialize(calls, SerializerOptions);
+    }
+
+    private static string Format(string content, ToolResponseIdentity response)
+    {
+        return JsonSerializer.Serialize(
+            new ToolResponseDto
+            {
+                Name = response.Name,
+                Id = response.Id,
+                Response = content,
+            },
+            SerializerOptions);
+    }
+
+    private static string ToRole(PromptPartType type)
     {
         return type switch
         {
-            PromptPartType.Instructions => "system",
             PromptPartType.Request => "user",
             PromptPartType.Response => "assistant",
+            PromptPartType.Tool => "tool",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown value."),
         };
     }
@@ -82,5 +125,12 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
 
             writer.WriteStringValue(type);
         }
+    }
+
+    private sealed class ToolResponseDto
+    {
+        public required string Name { get; init; }
+        public required Guid Id { get; init; }
+        public required string Response { get; init; }
     }
 }
