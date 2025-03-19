@@ -1,6 +1,3 @@
-using System.Diagnostics;
-using LLama;
-using LLama.Common;
 using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
@@ -9,18 +6,9 @@ internal static class Programme
 {
     public static async Task Main(string[] args)
     {
-        const string defaultPrompt = "gri";
+        const string defaultPrompt = "knight";
+
         var prompt = args is [var p, ..] && !string.IsNullOrWhiteSpace(p) ? p : defaultPrompt;
-
-        var firstCharacterWatch = Stopwatch.StartNew();
-
-        var modelParameters = new ModelParams(FilePaths.GetModel("phi4_mini_instruct_unsloth_medium.gguf"))
-        {
-            GpuLayerCount = 20,
-        };
-
-        using var weights = await LLamaWeights.LoadFromFileAsync(modelParameters).ConfigureAwait(false);
-        var inferer = new LlamaInferer(new StatelessExecutor(weights, modelParameters), new PhiMiniSyntaxProvider());
 
         var inferenceContext = new InferenceContext
         {
@@ -37,19 +25,18 @@ internal static class Programme
                 _ => throw new InvalidOperationException($"Unknown prompt {prompt}."),
             },
         };
+        
+        var services = new ServiceCollection();
+        services.AddInference();
+        services.Configure<ModelOptions>(o => o.ModelName = "phi4_mini_instruct_unsloth_medium.gguf");
 
-        var allCharactersWatch = Stopwatch.StartNew();
-        var isFirst = true;
-        await foreach (var message in inferer.InferAsync(inferenceContext).ConfigureAwait(false))
+        ServiceProvider provider;
+        await using ((provider = services.BuildServiceProvider()).ConfigureAwait(false))
         {
-            if (isFirst)
+            await foreach (var message in provider.GetRequiredService<IInferer>().InferAsync(inferenceContext).ConfigureAwait(false))
             {
-                Console.WriteLine($"Time to first character: {firstCharacterWatch.Elapsed}");
-                isFirst = false;
+                Console.Write(message);
             }
-            Console.Write(message);
         }
-
-        Console.WriteLine($"Characters: {allCharactersWatch.Elapsed}");
     }
 }
