@@ -1,6 +1,5 @@
 using InjectedTests;
 using InjectedTests.Abstractions;
-using LLama;
 using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe.Caching;

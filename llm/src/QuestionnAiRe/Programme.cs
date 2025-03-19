@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using LLama;
 using LLama.Common;
-using LLama.Native;
 using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
@@ -10,12 +9,6 @@ internal static class Programme
 {
     public static async Task Main(string[] args)
     {
-        var libraryPath = Path.GetFullPath(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "llm/library",
-            "llama.dll"));
-        NativeLibraryConfig.LLama.WithLibrary(libraryPath);
-
         const string defaultPrompt = "gri";
         var prompt = args is [var p, ..] && !string.IsNullOrWhiteSpace(p) ? p : defaultPrompt;
 

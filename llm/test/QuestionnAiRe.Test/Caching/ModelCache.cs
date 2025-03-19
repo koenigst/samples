@@ -22,12 +22,6 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
 
     public ModelCache()
     {
-        var libraryPath = Path.GetFullPath(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "llm/library",
-            "llama.dll"));
-
-        NativeLibraryConfig.LLama.WithLibrary(libraryPath);
         NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l >= LLamaLogLevel.Info) { TestContext.Current.TestOutputHelper?.Write(s); } });
 
         _handler = new();
