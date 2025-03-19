@@ -2,12 +2,16 @@ using System.Collections.Concurrent;
 using LLama;
 using LLama.Abstractions;
 using LLama.Native;
+using QuestionnAiRe.Inference;
 
 [assembly: AssemblyFixture(typeof(QuestionnAiRe.Caching.ModelCache))]
 
 namespace QuestionnAiRe.Caching;
 
-public readonly record struct CachedModel(LLamaWeights Weights, IContextParams Parameters);
+public interface IInfererProvider
+{
+    IInferer Inferer { get; }
+}
 
 public sealed class ModelCache : IDisposable, IAsyncLifetime
 {
@@ -31,10 +35,10 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
         _execution = Task.Run(() => _processor.ProcessAsync(_cancellation.Token));
     }
 
-    public async Task<Lease<CachedModel>> RequestAsync(ModelId id)
+    public async Task<Lease<IInfererProvider>> RequestAsync(ModelId id)
     {
         var lease = await _processor.RequestAsync(id).ConfigureAwait(false);
-        return lease.With(new CachedModel(lease.Value.Weights, lease.Value.Parameters));
+        return lease.With<IInfererProvider>(lease.Value);
     }
 
     public ValueTask InitializeAsync()
@@ -63,9 +67,12 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
 
     private static ModelContainer CreateModel(ModelId id)
     {
-        var parameters = id.ToParams();
-        var weights = LLamaWeights.LoadFromFile(parameters);
-        return new(id, weights, parameters);
+        var services = new ServiceCollection();
+        services.TryAddSingleton(id.GetSyntax());
+        services.TryAddTransient<ILLamaExecutor, StatelessExecutor>();
+        services.AddInference();
+        services.Configure<ModelOptions>(o => o.ModelName = id.GetModelName());
+        return new(id, services.BuildServiceProvider(true));
     }
 
     private sealed class ModelExchangeHandler : IConstrainedExchangeHandler<ModelId, ModelContainer>, IDisposable
@@ -95,8 +102,8 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
             if (lease.Value is null || lease.Value.Id != exchange.Request)
             {
                 lease.Value?.Dispose();
-                var weights = CreateModel(exchange.Request);
-                lease = _container.Replace(lease, weights);
+                var model = CreateModel(exchange.Request);
+                lease = _container.Replace(lease, model);
             }
 
             exchange.ResponseSource.SetResult(lease);
@@ -129,15 +136,14 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
         }
     }
 
-    private sealed class ModelContainer(ModelId id, LLamaWeights weights, IContextParams parameters) : IDisposable
+    private sealed class ModelContainer(ModelId id, ServiceProvider services) : IInfererProvider, IDisposable
     {
         public ModelId Id { get; } = id;
-        public LLamaWeights Weights { get; } = weights;
-        public IContextParams Parameters { get; } = parameters;
+        public IInferer Inferer => services.GetRequiredService<IInferer>();
 
         public void Dispose()
         {
-            Weights.Dispose();
+            services.Dispose();
         }
     }
 }

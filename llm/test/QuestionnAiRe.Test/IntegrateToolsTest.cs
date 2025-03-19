@@ -15,7 +15,7 @@ public sealed class IntegrateToolsTest(
     private const string SearchInstructions =
         """
         You are a kind and helpfull assistant that uses the provided tools.
-        If a tool can provide additional information on a topic use the tools instead of your knowledge.
+        If a tool can provide additional information on a topic call the tool instead of using your knowledge.
         """;
 
     private const string Question = "How many legs does a Hill Giant have?";

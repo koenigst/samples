@@ -36,7 +36,7 @@ public static class ModelCacheBootstrapperExtensions
 
         public async ValueTask DisposeAsync()
         {
-            if (Interlocked.Exchange(ref _state, DisposedState) is Lazy<Task<Lease<CachedModel>>> requestCache)
+            if (Interlocked.Exchange(ref _state, DisposedState) is Lazy<Task<Lease<IInfererProvider>>> requestCache)
             {
                 var lease = await requestCache.Value.ConfigureAwait(false);
                 lease.Dispose();
@@ -53,21 +53,21 @@ public static class ModelCacheBootstrapperExtensions
         {
             var result = SwitchState(_state, CreateRequest);
             var lease = await result.Value.ConfigureAwait(false);
-            return new LlamaInferer(new StatelessExecutor(lease.Value.Weights, lease.Value.Parameters), id.GetSyntax());
+            return lease.Value.Inferer;
         }
 
-        private Lazy<Task<Lease<CachedModel>>> CreateRequest()
+        private Lazy<Task<Lease<IInfererProvider>>> CreateRequest()
         {
-            var requestCache = new Lazy<Task<Lease<CachedModel>>>(() => modelCache.RequestAsync(id));
+            var requestCache = new Lazy<Task<Lease<IInfererProvider>>>(() => modelCache.RequestAsync(id));
             var replaced = Interlocked.CompareExchange(ref _state, requestCache, null);
             return SwitchState(replaced, () => requestCache);
         }
 
-        private static Lazy<Task<Lease<CachedModel>>> SwitchState(object? state, Func<Lazy<Task<Lease<CachedModel>>>> initialize)
+        private static Lazy<Task<Lease<IInfererProvider>>> SwitchState(object? state, Func<Lazy<Task<Lease<IInfererProvider>>>> initialize)
         {
             return state switch
             {
-                Lazy<Task<Lease<CachedModel>>> current => current,
+                Lazy<Task<Lease<IInfererProvider>>> current => current,
                 null => initialize(),
                 DisposedState => throw new ObjectDisposedException(nameof(LazyInferer)),
                 _ => throw new InvalidOperationException($"Unknown state: {state}."),

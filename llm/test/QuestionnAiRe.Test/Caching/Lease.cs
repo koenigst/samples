@@ -26,23 +26,15 @@ public sealed class Lease<T>(ILeaser leaser, T value) : IDisposable
 
     private Lease<TTarget> Wrap<TTarget>(TTarget value, Action? notify = null)
     {
-        var forwarder = new ForwardingLeaser(this, notify);
-        var lease = new Lease<TTarget>(forwarder, value);
-        forwarder.Forwarded = lease;
-        return lease;
+        return new(new ForwardingLeaser(this, notify), value);
     }
 
     private sealed class ForwardingLeaser(Lease<T> originial, Action? notify) : ILeaser
     {
-        public object? Forwarded { get; set; }
-
         public void Release(object lease)
         {
-            if (ReferenceEquals(lease, Forwarded))
-            {
-                originial.Dispose();
-                notify?.Invoke();
-            }
+            originial.Dispose();
+            notify?.Invoke();
         }
     }
 }
