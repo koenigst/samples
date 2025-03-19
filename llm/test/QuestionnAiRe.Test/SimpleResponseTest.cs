@@ -5,8 +5,9 @@ namespace QuestionnAiRe;
 
 public sealed class SimpleResponseTest(
     ITestContextAccessor testContext,
+    ITestOutputHelper output,
     ModelCache models)
-    : InferenceTestBase(testContext, models)
+    : InferenceTestBase(testContext, output, models)
 {
     [Theory]
     [MemberData(nameof(Models))]

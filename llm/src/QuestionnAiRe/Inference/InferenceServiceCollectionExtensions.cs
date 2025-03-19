@@ -14,7 +14,8 @@ public static class InferenceServiceCollectionExtensions
         services.TryAddTransient(s => s.GetRequiredService<LLamaProvider>().ContextParams);
 
         services.TryAddScoped<ILLamaExecutor, StatelessExecutor>();
-        services.TryAddTransient<IInferer, PhiMiniInferer>();
+        services.TryAddTransient<IPromptSyntaxProvider, PhiMiniSyntaxProvider>();
+        services.TryAddTransient<IInferer, LlamaInferer>();
 
         return services;
     }

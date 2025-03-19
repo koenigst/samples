@@ -6,12 +6,18 @@ namespace QuestionnAiRe;
 
 public sealed class IntegrateToolsTest(
     ITestContextAccessor testContext,
+    ITestOutputHelper output,
     ModelCache models)
-    : InferenceTestBase(testContext, models)
+    : InferenceTestBase(testContext, output, models)
 {
     #region state
 
-    private const string SearchInstructions = "You are a kind and helpfull assistant that uses the provided tools.";
+    private const string SearchInstructions =
+        """
+        You are a kind and helpfull assistant that uses the provided tools.
+        If a tool can provide additional information on a topic use the tools instead of your knowledge.
+        """;
+
     private const string Question = "How many legs does a Hill Giant have?";
     private const string CreatureSearchFunctionName = "search_creature";
     private const string CreatureSearchNameParameterName = "name";

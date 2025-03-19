@@ -1,6 +1,5 @@
-using LLama;
-using LLama.Abstractions;
 using LLama.Common;
+using LLama.Native;
 using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe.Caching;
@@ -22,19 +21,18 @@ public static class ModelIdExtensions
 
         return new(FilePaths.GetModel(modelName))
         {
-            GpuLayerCount = id switch
-            {
-                ModelId.MediumInstruct => 10,
-                _ => -1,
-            },
+            FlashAttention = true,
+            GpuLayerCount = -1,
+            TypeK = GGMLType.GGML_TYPE_Q8_0,
+            TypeV = GGMLType.GGML_TYPE_Q8_0,
         };
     }
 
-    public static IInferer CreateInferer(this ModelId id, LLamaWeights weights, IContextParams parameters)
+    public static IPromptSyntaxProvider GetSyntax(this ModelId id)
     {
         return id switch
         {
-            ModelId.MediumInstruct => new PhiMiniInferer(new StatelessExecutor(weights, parameters)),
+            ModelId.MediumInstruct => new PhiMiniSyntaxProvider(),
             _ => throw new InvalidOperationException($"Unknown value {id}."),
         };
     }

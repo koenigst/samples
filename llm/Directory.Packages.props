@@ -6,6 +6,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="InjectedTests.Extensions.Hosting" Version="2.0.0" />
     <PackageVersion Include="LLamaSharp" Version="0.21.0" />
     <PackageVersion Include="LLamaSharp.Backend.Cuda12" Version="0.21.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.3" />

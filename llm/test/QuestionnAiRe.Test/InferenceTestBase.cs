@@ -1,3 +1,4 @@
+using InjectedTests;
 using QuestionnAiRe.Caching;
 using QuestionnAiRe.Inference;
 
@@ -5,13 +6,14 @@ namespace QuestionnAiRe;
 
 public abstract class InferenceTestBase(
     ITestContextAccessor testContext,
+    ITestOutputHelper output,
     ModelCache models)
-    : IDisposable
+    : IAsyncDisposable
 {
     #region state
 
-    private ModelId _id;
-    private Lease<IInferer>? _lease;
+    protected ServiceProviderBootstrapper Bootstrapper { get; } = new ServiceProviderBootstrapper()
+        .ConfigureServices(s => s.AddInference());
 
     protected InferenceContext InferenceContext { get; } = new()
     {
@@ -21,6 +23,8 @@ public abstract class InferenceTestBase(
     protected string Response { get; private set; }
 
     protected CancellationToken ContextToken => testContext.Current.CancellationToken;
+
+    private IInferer Inferer => Bootstrapper.GetRequiredService<IInferer>();
 
     #endregion
 
@@ -40,18 +44,17 @@ public abstract class InferenceTestBase(
 
     #region lifecycle
 
-    public void Dispose()
+    public ValueTask DisposeAsync()
     {
-        Dispose(true);
         GC.SuppressFinalize(this);
+        return DisposeAsync(true);
     }
 
-    protected virtual void Dispose(bool disposing)
+    protected virtual ValueTask DisposeAsync(bool disposing)
     {
-        if (disposing)
-        {
-            _lease?.Dispose();
-        }
+        return disposing
+            ? Bootstrapper.DisposeAsync()
+            : ValueTask.CompletedTask;
     }
 
     #endregion
@@ -60,25 +63,17 @@ public abstract class InferenceTestBase(
 
     protected void Given_Model(ModelId id)
     {
-        _id = id;
+        Bootstrapper.ConfigureModelCache(models, id);
     }
 
     protected async Task When_Model_GetResponse()
     {
-        var inferer = await Helper_EnsureInferer().ConfigureAwait(false);
-
-        Response = await inferer
+        Response = await Inferer
             .InferAsync(InferenceContext)
             .AggregateAsync((l, r) => l + r, ContextToken)
             .ConfigureAwait(false);
 
-        testContext.Current.TestOutputHelper?.WriteLine(Response);
-    }
-
-    protected async ValueTask<IInferer> Helper_EnsureInferer()
-    {
-        _lease ??= await models.RequestInfererAsync(_id).ConfigureAwait(false);
-        return _lease.Value;
+        output.WriteLine(Response);
     }
 
     #endregion

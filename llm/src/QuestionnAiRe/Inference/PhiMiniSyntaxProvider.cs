@@ -1,11 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using LLama.Abstractions;
 
 namespace QuestionnAiRe.Inference;
 
-public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(executor)
+public sealed class PhiMiniSyntaxProvider : IPromptSyntaxProvider
 {
     private const string Leading = "<|";
     private const string Trailing = "|>";
@@ -17,14 +16,9 @@ public sealed class PhiMiniInferer(ILLamaExecutor executor) : InfererBase(execut
 
     private static JsonSerializerOptions SerializerOptions { get; } = new() { Converters = { new TypeConverter(), }, };
 
-    protected override string AntiPrompt => End;
+    public string AntiPrompt => End;
 
-    protected override string ToPrompt(InferenceContext context)
-    {
-        return ConvertToPrompt(context);
-    }
-
-    public static string ConvertToPrompt(InferenceContext context)
+    public string ToPrompt(InferenceContext context)
     {
         var builder = new StringBuilder();
 

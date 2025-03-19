@@ -27,8 +27,7 @@ internal static class Programme
         };
 
         using var weights = await LLamaWeights.LoadFromFileAsync(modelParameters).ConfigureAwait(false);
-        using var context = new LLamaContext(weights, modelParameters);
-        var inferer = new PhiMiniInferer(new StatelessExecutor(weights, modelParameters));
+        var inferer = new LlamaInferer(new StatelessExecutor(weights, modelParameters), new PhiMiniSyntaxProvider());
 
         var inferenceContext = new InferenceContext
         {

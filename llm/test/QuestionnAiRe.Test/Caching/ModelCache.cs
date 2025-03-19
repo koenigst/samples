@@ -2,11 +2,12 @@ using System.Collections.Concurrent;
 using LLama;
 using LLama.Abstractions;
 using LLama.Native;
-using QuestionnAiRe.Inference;
 
 [assembly: AssemblyFixture(typeof(QuestionnAiRe.Caching.ModelCache))]
 
 namespace QuestionnAiRe.Caching;
+
+public readonly record struct CachedModel(LLamaWeights Weights, IContextParams Parameters);
 
 public sealed class ModelCache : IDisposable, IAsyncLifetime
 {
@@ -23,18 +24,17 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
             "llama.dll"));
 
         NativeLibraryConfig.LLama.WithLibrary(libraryPath);
-        NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l >= LLamaLogLevel.Debug) { TestContext.Current.TestOutputHelper?.Write(s); } });
+        NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l >= LLamaLogLevel.Info) { TestContext.Current.TestOutputHelper?.Write(s); } });
 
         _handler = new();
         _processor = new(_handler);
         _execution = Task.Run(() => _processor.ProcessAsync(_cancellation.Token));
     }
 
-    public async Task<Lease<IInferer>> RequestInfererAsync(ModelId id)
+    public async Task<Lease<CachedModel>> RequestAsync(ModelId id)
     {
         var lease = await _processor.RequestAsync(id).ConfigureAwait(false);
-        var inferer = lease.Value.Id.CreateInferer(lease.Value.Weights, lease.Value.Parameters);
-        return lease.With(inferer);
+        return lease.With(new CachedModel(lease.Value.Weights, lease.Value.Parameters));
     }
 
     public ValueTask InitializeAsync()

@@ -3,6 +3,9 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="InjectedTests.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\QuestionnAiRe\QuestionnAiRe.csproj" />
   </ItemGroup>
 </Project>
