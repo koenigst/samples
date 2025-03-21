@@ -1,3 +1,4 @@
+using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe.Caching;
@@ -18,7 +19,7 @@ public static class ModelIdExtensions
         };
     }
 
-    public static IPromptSyntaxProvider GetSyntax(this ModelId id)
+    public static PromptSyntaxProvider GetSyntax(this ModelId id)
     {
         return id switch
         {

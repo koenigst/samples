@@ -1,5 +1,5 @@
+using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Caching;
-using QuestionnAiRe.Inference;
 
 namespace QuestionnAiRe;
 

@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 namespace QuestionnAiRe.Caching;
 
 public sealed class ConstrainedRequestProcessor<TRequest, TValue>(
-    IConstrainedExchangeHandler<TRequest, TValue> handler)
+    ConstrainedExchangeHandler<TRequest, TValue> handler)
     : IDisposable
     where TValue : class
 {

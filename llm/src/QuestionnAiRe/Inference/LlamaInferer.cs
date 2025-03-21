@@ -1,11 +1,12 @@
 using LLama.Abstractions;
 using LLama.Common;
+using QuestionnAiRe.Abstractions;
 
 namespace QuestionnAiRe.Inference;
 
-public sealed class LlamaInferer(ILLamaExecutor executor, IPromptSyntaxProvider syntaxProvider) : IInferer
+public sealed class LlamaInferer(ILLamaExecutor executor, PromptSyntaxProvider syntaxProvider) : Inferer
 {
-    public IAsyncEnumerable<string> InferAsync(InferenceContext context)
+    public override IAsyncEnumerable<string> Infer(InferenceContext context)
     {
         var parameters = new InferenceParams
         {

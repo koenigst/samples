@@ -1,4 +1,4 @@
-namespace QuestionnAiRe.Inference;
+namespace QuestionnAiRe.Abstractions;
 
 public sealed class InferenceContext
 {
@@ -18,7 +18,7 @@ public sealed class InferenceInstructions
 
 public sealed record PromptPart(PromptPartType Type, string Content)
 {
-    public IReadOnlyList<ToolCall> ToolCalls { get; init; }
+    public IReadOnlyList<ToolCall> ToolCalls { get; init; } = [];
     public ToolResponseIdentity? ToolResponse { get; init; }
 }
 

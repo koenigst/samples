@@ -1,10 +1,11 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using QuestionnAiRe.Abstractions;
 
 namespace QuestionnAiRe.Inference;
 
-public sealed class PhiMiniSyntaxProvider : IPromptSyntaxProvider
+public sealed class PhiMiniSyntaxProvider : PromptSyntaxProvider
 {
     private const string Leading = "<|";
     private const string Trailing = "|>";
@@ -16,9 +17,9 @@ public sealed class PhiMiniSyntaxProvider : IPromptSyntaxProvider
 
     private static JsonSerializerOptions SerializerOptions { get; } = new() { Converters = { new TypeConverter(), }, };
 
-    public string AntiPrompt => End;
+    public override string AntiPrompt => End;
 
-    public string ToPrompt(InferenceContext context)
+    public override string ToPrompt(InferenceContext context)
     {
         var builder = new StringBuilder();
 
@@ -31,6 +32,8 @@ public sealed class PhiMiniSyntaxProvider : IPromptSyntaxProvider
             {
                 builder.Append(ToolStart).Append(Format(tools)).Append(ToolEnd).AppendLine();
             }
+
+            AppendEnd(builder);
         }
 
         foreach (var part in context.Parts)
@@ -51,7 +54,7 @@ public sealed class PhiMiniSyntaxProvider : IPromptSyntaxProvider
                 builder.Append(ToolCallStart).Append(Format(calls)).Append(ToolCallEnd).AppendLine();
             }
 
-            builder.Append(End).AppendLine();
+            AppendEnd(builder);
         }
 
         AppendType(builder, PromptPartType.Response);
@@ -67,6 +70,11 @@ public sealed class PhiMiniSyntaxProvider : IPromptSyntaxProvider
     private static void AppendRole(StringBuilder builder, string role)
     {
         builder.Append(Leading).Append(role).Append(Trailing).AppendLine();
+    }
+
+    private static void AppendEnd(StringBuilder builder)
+    {
+        builder.Append(End).AppendLine();
     }
 
     private static string Format(IEnumerable<ToolDescription> tools)

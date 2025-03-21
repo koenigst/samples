@@ -1,5 +1,6 @@
 using InjectedTests;
 using Microsoft.Extensions.Logging;
+using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Caching;
 using QuestionnAiRe.Inference;
 using QuestionnAiRe.Utilities;
@@ -27,7 +28,7 @@ public abstract class InferenceTestBase(
 
     protected CancellationToken ContextToken => testContext.Current.CancellationToken;
 
-    private IInferer Inferer => Bootstrapper.GetRequiredService<IInferer>();
+    private Inferer Inferer => Bootstrapper.GetRequiredService<Inferer>();
     private ILogger<InferenceTestBase> Logger => Bootstrapper.GetRequiredService<ILogger<InferenceTestBase>>();
 
     #endregion
@@ -73,7 +74,7 @@ public abstract class InferenceTestBase(
     protected async Task When_Model_GetResponse()
     {
         Response = await Inferer
-            .InferAsync(InferenceContext)
+            .Infer(InferenceContext)
             .AggregateAsync((l, r) => l + r, ContextToken)
             .ConfigureAwait(false);
 

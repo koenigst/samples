@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using LLama;
 using LLama.Abstractions;
 using Microsoft.Extensions.Logging;
+using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Inference;
 using QuestionnAiRe.Utilities;
 
@@ -9,9 +10,9 @@ using QuestionnAiRe.Utilities;
 
 namespace QuestionnAiRe.Caching;
 
-public interface IInfererProvider
+public abstract class InfererProvider
 {
-    IInferer Inferer { get; }
+    public abstract Inferer Inferer { get; }
 }
 
 public sealed class ModelCache : IAsyncDisposable
@@ -28,10 +29,10 @@ public sealed class ModelCache : IAsyncDisposable
         _execution = Task.Run(() => _processor.ProcessAsync(_cancellation.Token));
     }
 
-    public async Task<Lease<IInfererProvider>> RequestAsync(ModelId id)
+    public async Task<Lease<InfererProvider>> RequestAsync(ModelId id)
     {
         var lease = await _processor.RequestAsync(id).ConfigureAwait(false);
-        return lease.With<IInfererProvider>(lease.Value);
+        return lease.With<InfererProvider>(lease.Value);
     }
 
     public async ValueTask DisposeAsync()
@@ -123,24 +124,24 @@ public sealed class ModelCache : IAsyncDisposable
         return new(id, services.BuildServiceProvider(true));
     }
 
-    private sealed class ModelExchangeHandler(ModelCache cache) : IConstrainedExchangeHandler<ModelId, ModelContainer>
+    private sealed class ModelExchangeHandler(ModelCache cache) : ConstrainedExchangeHandler<ModelId, ModelContainer>
     {
-        public void Handle(ConstrainedExchange<ModelId, ModelContainer> exchange)
+        public override void Handle(ConstrainedExchange<ModelId, ModelContainer> exchange)
         {
             cache.Enqueue(exchange);
             HandleTrigger();
         }
 
-        public void HandleTrigger()
+        public override void HandleTrigger()
         {
             cache.TrySatisfyRequest();
         }
     }
 
-    private sealed class ModelContainer(ModelId id, ServiceProvider services) : IInfererProvider, IDisposable
+    private sealed class ModelContainer(ModelId id, ServiceProvider services) : InfererProvider, IDisposable
     {
         public ModelId Id { get; } = id;
-        public IInferer Inferer => services.GetRequiredService<IInferer>();
+        public override Inferer Inferer => services.GetRequiredService<Inferer>();
 
         public void Dispose()
         {
