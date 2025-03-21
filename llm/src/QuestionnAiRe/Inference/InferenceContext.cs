@@ -1,4 +1,6 @@
-namespace QuestionnAiRe.Abstractions;
+using QuestionnAiRe.Tools;
+
+namespace QuestionnAiRe.Inference;
 
 public sealed class InferenceContext
 {

@@ -1,6 +1,7 @@
 using System.Text.Json;
-using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Caching;
+using QuestionnAiRe.Inference;
+using QuestionnAiRe.Tools;
 
 namespace QuestionnAiRe;
 
@@ -49,6 +50,7 @@ public sealed class IntegrateToolsTest(
     };
 
     #endregion
+
     [Theory]
     [MemberData(nameof(ModelsWithTools))]
     public async Task ToolCallGenerated(ModelId id)

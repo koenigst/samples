@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Hosting;
 using QuestionnAiRe.Inference;
 using QuestionnAiRe.Interaction;
+using QuestionnAiRe.Stories;
 
 namespace QuestionnAiRe;
 
@@ -16,6 +17,7 @@ internal static class Programme
     {
         var builder = new HostBuilder();
         builder.ConfigureServices(s => s.AddInteraction());
+        builder.ConfigureServices(s => s.AddStories());
         builder.ConfigureServices(s => s.Configure<ModelOptions>(o => o.ModelName = "phi4_mini_instruct_unsloth_medium.gguf"));
         return builder;
     }

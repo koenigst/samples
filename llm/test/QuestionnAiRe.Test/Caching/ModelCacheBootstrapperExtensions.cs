@@ -1,6 +1,7 @@
 using InjectedTests;
 using InjectedTests.Abstractions;
-using QuestionnAiRe.Abstractions;
+using QuestionnAiRe.Inference;
+using QuestionnAiRe.Syntax;
 
 namespace QuestionnAiRe.Caching;
 

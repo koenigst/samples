@@ -1,4 +1,6 @@
-namespace QuestionnAiRe.Abstractions;
+using QuestionnAiRe.Inference;
+
+namespace QuestionnAiRe.Syntax;
 
 public abstract class PromptSyntaxProvider
 {

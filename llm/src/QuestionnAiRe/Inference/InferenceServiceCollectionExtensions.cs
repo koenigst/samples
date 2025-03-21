@@ -1,6 +1,6 @@
 using LLama;
 using LLama.Abstractions;
-using QuestionnAiRe.Abstractions;
+using QuestionnAiRe.Syntax;
 
 namespace QuestionnAiRe.Inference;
 
@@ -8,6 +8,8 @@ public static class InferenceServiceCollectionExtensions
 {
     public static IServiceCollection AddInference(this IServiceCollection services)
     {
+        services.AddSyntax();
+
         services.ConfigureOptions<ModelOptions>();
 
         services.TryAddTransient<LLamaProvider>();
@@ -16,7 +18,6 @@ public static class InferenceServiceCollectionExtensions
 
         services.TryAddScoped<LLamaContext>();
         services.TryAddScoped<ILLamaExecutor, InteractiveExecutor>();
-        services.TryAddTransient<PromptSyntaxProvider, PhiMiniSyntaxProvider>();
         services.TryAddTransient<Inferer, LlamaInferer>();
 
         return services;

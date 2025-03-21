@@ -1,9 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using QuestionnAiRe.Abstractions;
+using QuestionnAiRe.Inference;
+using QuestionnAiRe.Tools;
 
-namespace QuestionnAiRe.Inference;
+namespace QuestionnAiRe.Syntax;
 
 public sealed class PhiMiniSyntaxProvider : PromptSyntaxProvider
 {

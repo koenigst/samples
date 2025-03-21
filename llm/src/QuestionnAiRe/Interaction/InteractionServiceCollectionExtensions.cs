@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using QuestionnAiRe.Inference;
+using QuestionnAiRe.Tools;
 
 namespace QuestionnAiRe.Interaction;
 
-public static class InteractionHostBuilderExtensions
+public static class InteractionServiceCollectionExtensions
 {
     public static IServiceCollection AddInteraction(this IServiceCollection services)
     {
@@ -13,6 +15,17 @@ public static class InteractionHostBuilderExtensions
         services.TryAddSingleton<ConsoleChat>();
 
         services.AddHostedService<ConsoleChatHostedService>();
+
+        services.ConfigureOptions<AgentOptions>();
+        services.TryAddSingleton<IValidateOptions<AgentOptions>, AgentOptionsValidator>();
+
+        return services;
+    }
+
+    public static IServiceCollection ConfigureTool<T>(this IServiceCollection services)
+        where T : Tool, IDescribedTool
+    {
+        services.Configure<AgentOptions>(o => o.Tools.Add(new(T.Description, typeof(T))));
 
         return services;
     }

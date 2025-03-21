@@ -1,4 +1,4 @@
-namespace QuestionnAiRe.Abstractions;
+namespace QuestionnAiRe.Inference;
 
 public abstract class Inferer
 {

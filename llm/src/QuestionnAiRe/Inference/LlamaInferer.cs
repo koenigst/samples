@@ -1,6 +1,6 @@
 using LLama.Abstractions;
 using LLama.Common;
-using QuestionnAiRe.Abstractions;
+using QuestionnAiRe.Syntax;
 
 namespace QuestionnAiRe.Inference;
 

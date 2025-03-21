@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using LLama;
 using LLama.Abstractions;
 using Microsoft.Extensions.Logging;
-using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Inference;
 using QuestionnAiRe.Utilities;
 

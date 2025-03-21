@@ -1,6 +1,5 @@
 using InjectedTests;
 using Microsoft.Extensions.Logging;
-using QuestionnAiRe.Abstractions;
 using QuestionnAiRe.Caching;
 using QuestionnAiRe.Inference;
 using QuestionnAiRe.Utilities;

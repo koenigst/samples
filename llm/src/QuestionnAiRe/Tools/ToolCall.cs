@@ -1,4 +1,4 @@
-namespace QuestionnAiRe.Abstractions;
+namespace QuestionnAiRe.Tools;
 
 public sealed class ToolCall
 {
@@ -6,6 +6,8 @@ public sealed class ToolCall
     public required IReadOnlyDictionary<string, object> Parameters { get; init; }
     public Guid? Id { init; get; }
 }
+
+public sealed record ToolResponse(ToolResponseIdentity Identity, string Content);
 
 public sealed class ToolResponseIdentity
 {

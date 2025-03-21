@@ -1,10 +1,13 @@
-using QuestionnAiRe.Abstractions;
+using Microsoft.Extensions.Options;
+using QuestionnAiRe.Inference;
+using QuestionnAiRe.Syntax;
 
 namespace QuestionnAiRe.Interaction;
 
 public sealed class Agent(
     Inferer inferer,
-    PromptSyntaxProvider syntaxProvider)
+    PromptSyntaxProvider syntaxProvider,
+    IOptionsSnapshot<AgentOptions> options)
 {
     public IAsyncEnumerable<string> Initialize()
     {
@@ -12,11 +15,7 @@ public sealed class Agent(
         {
             Instructions = new()
             {
-                Content =
-                    """
-                    You are a kind and helpfull assistant that uses the provided tools.
-                    If a tool can provide additional information on a topic call the tool instead of using your knowledge.
-                    """,
+                Content = options.Value.Instructions,
             },
         };
 

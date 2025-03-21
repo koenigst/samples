@@ -1,4 +1,4 @@
-namespace QuestionnAiRe.Abstractions;
+namespace QuestionnAiRe.Tools;
 
 public sealed class ToolDescription
 {
