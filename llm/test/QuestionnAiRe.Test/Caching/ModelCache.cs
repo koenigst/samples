@@ -13,10 +13,11 @@ public interface IInfererProvider
     IInferer Inferer { get; }
 }
 
-public sealed class ModelCache : IDisposable, IAsyncLifetime
+public sealed class ModelCache : IAsyncDisposable
 {
+    private readonly ConcurrentDictionary<ModelId, ConcurrentQueue<ConstrainedExchange<ModelId, ModelContainer>>> _exchanges = new();
+    private readonly ConstrainedContainer<ModelContainer> _container = new();
     private readonly CancellationTokenSource _cancellation = new();
-    private readonly ModelExchangeHandler _handler;
     private readonly ConstrainedRequestProcessor<ModelId, ModelContainer> _processor;
     private readonly Task _execution;
 
@@ -24,8 +25,7 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
     {
         NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l >= LLamaLogLevel.Info) { TestContext.Current.TestOutputHelper?.Write(s); } });
 
-        _handler = new();
-        _processor = new(_handler);
+        _processor = new(new ModelExchangeHandler(this));
         _execution = Task.Run(() => _processor.ProcessAsync(_cancellation.Token));
     }
 
@@ -35,98 +35,94 @@ public sealed class ModelCache : IDisposable, IAsyncLifetime
         return lease.With<IInfererProvider>(lease.Value);
     }
 
-    public ValueTask InitializeAsync()
-    {
-        return ValueTask.CompletedTask;
-    }
-
     public async ValueTask DisposeAsync()
     {
-        await _cancellation.CancelAsync().ConfigureAwait(false);
         try
         {
+            await _cancellation.CancelAsync().ConfigureAwait(false);
             await _execution.ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
         }
+        finally
+        {
+            _processor.Dispose();
+            _container.TryLease()!.Value?.Dispose();
+            _cancellation.Dispose();
+        }
     }
 
-    public void Dispose()
+    private void Enqueue(ConstrainedExchange<ModelId, ModelContainer> exchange)
     {
-        _processor.Dispose();
-        _handler.Dispose();
-        _cancellation.Dispose();
+        _exchanges.GetOrAdd(exchange.Request, _ => new()).Enqueue(exchange);
+    }
+
+    private void TrySatisfyRequest()
+    {
+        if (_container.TryLease() is not { } lease)
+        {
+            return;
+        }
+
+        if (TryGetExchange(lease.Value?.Id) is not { } exchange)
+        {
+            lease.Dispose();
+            return;
+        }
+
+        if (lease.Value is null || lease.Value.Id != exchange.Request)
+        {
+            lease.Value?.Dispose();
+            var model = CreateModel(exchange.Request);
+            lease = _container.Replace(lease, model);
+        }
+
+        exchange.ResponseSource.SetResult(lease);
+    }
+
+    private ConstrainedExchange<ModelId, ModelContainer>? TryGetExchange(ModelId? id)
+    {
+        var queues = _exchanges.Values.AsEnumerable();
+
+        if (id is { } preferredId &&
+            _exchanges.TryGetValue(preferredId, out var preferredQueue))
+        {
+            queues = queues.Prepend(preferredQueue);
+        }
+
+        foreach (var queue in queues)
+        {
+            if (queue.TryDequeue(out var exchange))
+            {
+                return exchange;
+            }
+        }
+
+        return null;
     }
 
     private static ModelContainer CreateModel(ModelId id)
     {
         var services = new ServiceCollection();
         services.TryAddSingleton(id.GetSyntax());
-        services.TryAddTransient<ILLamaExecutor, StatelessExecutor>();
+        services.TryAddSingleton<ILLamaExecutor, StatelessExecutor>();
         services.AddInference();
         services.Configure<ModelOptions>(o => o.ModelName = id.GetModelName());
         return new(id, services.BuildServiceProvider(true));
     }
 
-    private sealed class ModelExchangeHandler : IConstrainedExchangeHandler<ModelId, ModelContainer>, IDisposable
+    private sealed class ModelExchangeHandler(ModelCache cache) : IConstrainedExchangeHandler<ModelId, ModelContainer>
     {
-        private readonly ConcurrentDictionary<ModelId, ConcurrentQueue<ConstrainedExchange<ModelId, ModelContainer>>> _exchanges = new();
-        private readonly ConstrainedContainer<ModelContainer> _container = new();
-
         public void Handle(ConstrainedExchange<ModelId, ModelContainer> exchange)
         {
-            _exchanges.GetOrAdd(exchange.Request, _ => new()).Enqueue(exchange);
+            cache.Enqueue(exchange);
             HandleTrigger();
         }
 
         public void HandleTrigger()
         {
-            if (_container.TryLease() is not { } lease)
-            {
-                return;
-            }
-
-            if (TryGetExchange(lease.Value?.Id) is not { } exchange)
-            {
-                lease.Dispose();
-                return;
-            }
-
-            if (lease.Value is null || lease.Value.Id != exchange.Request)
-            {
-                lease.Value?.Dispose();
-                var model = CreateModel(exchange.Request);
-                lease = _container.Replace(lease, model);
-            }
-
-            exchange.ResponseSource.SetResult(lease);
-        }
-
-        public void Dispose()
-        {
-            _container.TryLease()!.Value?.Dispose();
-        }
-
-        private ConstrainedExchange<ModelId, ModelContainer>? TryGetExchange(ModelId? id)
-        {
-            var queues = _exchanges.Values.AsEnumerable();
-
-            if (id is { } preferredId &&
-                _exchanges.TryGetValue(preferredId, out var preferredQueue))
-            {
-                queues = queues.Prepend(preferredQueue);
-            }
-
-            foreach (var queue in queues)
-            {
-                if (queue.TryDequeue(out var exchange))
-                {
-                    return exchange;
-                }
-            }
-
-            return null;
+            cache.TrySatisfyRequest();
         }
     }
 
