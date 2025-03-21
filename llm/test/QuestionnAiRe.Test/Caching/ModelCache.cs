@@ -1,8 +1,9 @@
 using System.Collections.Concurrent;
 using LLama;
 using LLama.Abstractions;
-using LLama.Native;
+using Microsoft.Extensions.Logging;
 using QuestionnAiRe.Inference;
+using QuestionnAiRe.Utilities;
 
 [assembly: AssemblyFixture(typeof(QuestionnAiRe.Caching.ModelCache))]
 
@@ -23,8 +24,6 @@ public sealed class ModelCache : IAsyncDisposable
 
     public ModelCache()
     {
-        NativeLibraryConfig.All.WithLogCallback((l, s) => { if (l >= LLamaLogLevel.Info) { TestContext.Current.TestOutputHelper?.Write(s); } });
-
         _processor = new(new ModelExchangeHandler(this));
         _execution = Task.Run(() => _processor.ProcessAsync(_cancellation.Token));
     }
@@ -74,7 +73,18 @@ public sealed class ModelCache : IAsyncDisposable
         if (lease.Value is null || lease.Value.Id != exchange.Request)
         {
             lease.Value?.Dispose();
-            var model = CreateModel(exchange.Request);
+
+            ModelContainer model;
+            try
+            {
+                model = CreateModel(exchange.Request);
+            }
+            catch (Exception e)
+            {
+                exchange.ResponseSource.SetException(e);
+                return;
+            }
+
             lease = _container.Replace(lease, model);
         }
 
@@ -108,6 +118,7 @@ public sealed class ModelCache : IAsyncDisposable
         services.TryAddSingleton(id.GetSyntax());
         services.TryAddSingleton<ILLamaExecutor, StatelessExecutor>();
         services.AddInference();
+        services.AddLogging(b => b.ClearProviders().AddProvider(StaticLogger.Provider));
         services.Configure<ModelOptions>(o => o.ModelName = id.GetModelName());
         return new(id, services.BuildServiceProvider(true));
     }

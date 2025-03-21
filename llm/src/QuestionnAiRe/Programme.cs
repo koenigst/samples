@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Logging;
 using QuestionnAiRe.Inference;
+using QuestionnAiRe.Utilities;
 
 namespace QuestionnAiRe;
 
@@ -33,6 +35,7 @@ internal static class Programme
         ServiceProvider provider;
         await using ((provider = services.BuildServiceProvider()).ConfigureAwait(false))
         {
+            StaticLogger.Initialize(provider.GetRequiredService<ILoggerFactory>());
             await foreach (var message in provider.GetRequiredService<IInferer>().InferAsync(inferenceContext).ConfigureAwait(false))
             {
                 Console.Write(message);
