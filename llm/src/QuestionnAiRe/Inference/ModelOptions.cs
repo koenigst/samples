@@ -7,7 +7,7 @@ namespace QuestionnAiRe.Inference;
 public sealed partial class ModelOptions : IValidateOptions<ModelOptions>
 {
     [Required]
-    public required string ModelName { get; set; }
+    public required string Name { get; set; }
 
     public int? GpuLayerCount { get; set; }
 }

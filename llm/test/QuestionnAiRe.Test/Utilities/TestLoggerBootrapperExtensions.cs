@@ -45,7 +45,6 @@ public static class TestLoggerBootrapperExtensions
     private static void Initialize(StaticTestLoggerRegistration registration, ILoggerFactory factory)
     {
         registration.Initialize(factory);
-        StaticLoggerAdapter.Register(registration);
     }
 
     private sealed class TestLoggerProvider(ITestOutputHelper output, TimeProvider timeProvider) : ILoggerProvider

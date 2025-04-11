@@ -119,7 +119,7 @@ public sealed class ModelCache : IAsyncDisposable
         services.TryAddSingleton<ILLamaExecutor, StatelessExecutor>();
         services.AddInference();
         services.AddLogging(b => b.ClearProviders().AddProvider(StaticLogger.Provider));
-        services.Configure<ModelOptions>(o => o.ModelName = id.GetModelName());
+        services.Configure<ModelOptions>(o => o.Name = id.GetModelName());
         return new(id, services.BuildServiceProvider(true));
     }
 

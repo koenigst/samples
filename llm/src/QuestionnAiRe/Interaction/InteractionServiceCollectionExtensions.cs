@@ -14,12 +14,15 @@ public static class InteractionServiceCollectionExtensions
         services.TryAddSingleton<Agent>();
         services.TryAddSingleton<ConsoleChat>();
 
-        services.AddHostedService<ConsoleChatHostedService>();
-
         services.ConfigureOptions<AgentOptions>();
         services.TryAddSingleton<IValidateOptions<AgentOptions>, AgentOptionsValidator>();
 
         return services;
+    }
+
+    public static IServiceCollection AddInteractionHostedServices(this IServiceCollection services)
+    {
+        return services.AddHostedService<ConsoleChatHostedService>();
     }
 
     public static IServiceCollection ConfigureTool<T>(this IServiceCollection services)

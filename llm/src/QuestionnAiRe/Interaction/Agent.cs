@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Extensions.Options;
 using QuestionnAiRe.Inference;
 using QuestionnAiRe.Syntax;
@@ -16,6 +17,7 @@ public sealed class Agent(
             Instructions = new()
             {
                 Content = options.Value.Instructions,
+                Tools = options.Value.Tools.Select(r => r.Description).ToImmutableArray(),
             },
         };
 
