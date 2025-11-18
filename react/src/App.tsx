@@ -1,7 +1,6 @@
 import './App.css'
+import Overview from './pokemon/Overview'
 
-function App() {
-  return <p>Hello there!</p>
+export default function App() {
+  return <Overview />
 }
-
-export default App
