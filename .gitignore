@@ -5,6 +5,7 @@
 # Build results
 [Bb]in/
 [Oo]bj/
+[Dd]ist/
 
 # Node
 node_modules
