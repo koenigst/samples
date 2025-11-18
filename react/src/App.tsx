@@ -1,6 +1,12 @@
 import './App.css'
 import Overview from './pokemon/Overview'
+import Profile from './user/Profile'
 
 export default function App() {
-  return <Overview />
-}
+  return (
+    <div>
+      <Profile />
+      <Overview />
+    </div>
+  );
+};
