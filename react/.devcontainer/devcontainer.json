@@ -1,0 +1,5 @@
+{
+	"name": "Essential React",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:24-bookworm",
+	"forwardPorts": [1337]
+}
