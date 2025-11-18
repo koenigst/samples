@@ -3,6 +3,9 @@ import './App.css'
 import Overview from './pokemon/Overview'
 import Profile from './user/Profile'
 import Details from './pokemon/Details';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const query = new QueryClient();
 
 const router = createBrowserRouter([
   {
@@ -32,6 +35,8 @@ function Layout() {
 
 export default function App() {
   return (
-    <RouterProvider router={router} />
+    <QueryClientProvider client={query}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   );
 };

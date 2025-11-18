@@ -1,11 +1,18 @@
 import { useParams } from "react-router";
-import { pokemon } from "./Pokemon";
+import { fetchPokemon } from "./Pokemon";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Details() {
-    let { id } = useParams<'id'>();
-    id = id?.toLowerCase();
+    const { id } = useParams<'id'>();
+    const { data, isSuccess, } = useQuery({
+        enabled: !!id,
+        queryKey: ['pokemon', id],
+        queryFn: () => fetchPokemon(id!),
+    });
 
-    const current = pokemon.find(p => p.id === id);
+    if (!isSuccess){
+        return <p>Loading...</p>
+    }
 
-    return <p>{current?.name ?? 'unknown'}</p>;
+    return <p>{data?.name ?? 'unknown'}</p>;
 }
