@@ -8,8 +8,11 @@ describe('Profile component', () => {
     const user = userEvent.setup();
     render(<Profile />);
     const usernameInput = screen.getByLabelText('username', { exact: false, });
-    await user.clear(usernameInput);
-    await user.type(usernameInput, 'Asterix')
+    const emailInput = screen.getByLabelText('e-mail', { exact: false, });
+    const submitButton = screen.getByRole('button', { name: 'submit', });
+    await user.type(usernameInput, 'Asterix');
+    await user.type(emailInput, 'asterix@aremorica.fr');
+    await user.click(submitButton);
     const greeting = screen.getByText('Hello,', { exact: false, });
     expect(greeting.outerHTML).toContain('Asterix');
   })
