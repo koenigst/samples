@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import App from './App';
 
 describe('App component', () => {
-  it('Has a list', () => {
+  it('Has navigation elements', () => {
     render(<App />);
-    expect(screen.getAllByRole('list').length).toBeGreaterThan(0);
+    expect(within(screen.getByRole('navigation')).getAllByRole('link').map(e => e.innerHTML)).toMatchSnapshot();
   })
 });
