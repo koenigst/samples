@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useUserContext } from "./User";
 
 type UserFormData = {
     name: string,
@@ -7,9 +8,9 @@ type UserFormData = {
 }
 
 export default function Profile() {
-    const [name, setName] = useState<string | undefined>();
+    const [name, setName] = useUserContext();
 
-    const { register, handleSubmit, formState, setValue, } = useForm<UserFormData>();
+    const { register, handleSubmit, formState, setValue, } = useForm<UserFormData>({ defaultValues: { name, }, });
 
     useEffect(
         () => {
@@ -33,33 +34,29 @@ export default function Profile() {
     }
 
     return (
-        <>
-            <p>Hello, {name ?? 'Anonymous'}!</p>
+        <form onSubmit={handleSubmit(onSubmit)}>
+            <label>Username:
+                <input
+                    type="text"
+                    {...register('name', {
+                        required: { value: true, message: 'Name is required.', },
+                        maxLength: { value: 16, message: 'Name is too long.', },
+                    })} />
 
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <label>Username:
-                    <input
-                        type="text"
-                        {...register('name', {
-                            required: { value: true, message: 'Name is required.', },
-                            maxLength: { value: 16, message: 'Name is too long.', },
-                        })} />
+                {formState.errors.name && <span>{formState.errors.name.message}</span>}
+            </label>
+            <label>E-Mail:
+                <input
+                    type="email"
+                    {...register('eMail', {
+                        required: { value: true, message: 'E-Mail is required.', },
+                    })}
+                />
 
-                    {formState.errors.name && <span>{formState.errors.name.message}</span>}
-                </label>
-                <label>E-Mail:
-                    <input
-                        type="email"
-                        {...register('eMail', {
-                            required: { value: true, message: 'E-Mail is required.', },
-                        })}
-                    />
+                {formState.errors.eMail && <span>{formState.errors.eMail.message}</span>}
+            </label>
 
-                    {formState.errors.eMail && <span>{formState.errors.eMail.message}</span>}
-                </label>
-
-                <button type="submit">submit</button>
-            </form>
-        </>
+            <button type="submit">submit</button>
+        </form>
     );
 }

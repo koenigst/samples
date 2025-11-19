@@ -4,6 +4,8 @@ import Overview from './pokemon/Overview'
 import Profile from './user/Profile'
 import Details from './pokemon/Details';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { UserContext, useUserContext } from './user/User';
+import { useState } from 'react';
 
 const query = new QueryClient();
 
@@ -18,6 +20,8 @@ const router = createBrowserRouter([
 ]);
 
 function Layout() {
+  const [name] = useUserContext();
+
   return (
     <>
       <header>
@@ -25,6 +29,7 @@ function Layout() {
           <Link to="/">Home</Link>
           <Link to="/profile">Profile</Link>
         </nav>
+        <span>{name}</span>
       </header>
       <main>
         <Outlet />
@@ -34,9 +39,13 @@ function Layout() {
 }
 
 export default function App() {
+  const userState = useState('Anonymous');
+
   return (
     <QueryClientProvider client={query}>
-      <RouterProvider router={router} />
+      <UserContext value={userState}>
+        <RouterProvider router={router} />
+      </UserContext>
     </QueryClientProvider>
   );
 };
