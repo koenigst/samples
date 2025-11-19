@@ -6,6 +6,7 @@ import Details from './pokemon/Details';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UserContext, useUserContext } from './user/User';
 import { useState } from 'react';
+import { PokemonCounterContext, usePokemonCounter, usePokemonCounterReducer } from './pokemon/Counter';
 
 const query = new QueryClient();
 
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
 
 function Layout() {
   const [name] = useUserContext();
+  const [pokemonIds, dispatchPokemonCounter] = usePokemonCounter();
 
   return (
     <>
@@ -28,8 +30,10 @@ function Layout() {
         <nav>
           <Link to="/">Home</Link>
           <Link to="/profile">Profile</Link>
+          <span>{name}</span>
+          <span>{pokemonIds.length} pokemon seen</span>
+          <button type="button" onClick={() => dispatchPokemonCounter({ type: 'reset', })}>reset</button>
         </nav>
-        <span>{name}</span>
       </header>
       <main>
         <Outlet />
@@ -40,11 +44,14 @@ function Layout() {
 
 export default function App() {
   const userState = useState('Anonymous');
+  const pokemonCounterReducer = usePokemonCounterReducer();
 
   return (
     <QueryClientProvider client={query}>
       <UserContext value={userState}>
-        <RouterProvider router={router} />
+        <PokemonCounterContext value={pokemonCounterReducer}>
+          <RouterProvider router={router} />
+        </PokemonCounterContext>
       </UserContext>
     </QueryClientProvider>
   );
