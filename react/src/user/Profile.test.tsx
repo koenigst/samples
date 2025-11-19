@@ -15,5 +15,13 @@ describe('Profile component', () => {
     await user.click(submitButton);
     const greeting = screen.getByText('Hello,', { exact: false, });
     expect(greeting.outerHTML).toContain('Asterix');
-  })
+  });
+  
+  it('Pastes name into input', async () => {
+    const user = userEvent.setup();
+    render(<Profile />);
+    const usernameInput = screen.getByLabelText<HTMLInputElement>('username', { exact: false, });
+    await user.paste('Asterix');
+    expect(usernameInput.value).toBe('Asterix');
+  });
 });
