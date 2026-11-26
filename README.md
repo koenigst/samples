@@ -11,6 +11,8 @@ All code in this repository is free to copy (see [license][license]) and reuse.
 
   * [Solution structure][solutionStructure] shows how I like to structure my solutions.
 
+  * [Agents][agents] shows how I would structure a workspace using agent tools.
+
   * [WPF sample][wpfSample] has some WPF samples.
 
 * Typescript & Node
@@ -21,6 +23,7 @@ All code in this repository is free to copy (see [license][license]) and reuse.
 [license]: LICENSE
 [testingStyle]: testing-style
 [solutionStructure]: solution-structure
+[agents]: agents
 [wpfSample]: wpf
 [svelteApp]: svelte
 [svelteTutorial]: https://learn.svelte.dev/tutorial/welcome-to-svelte
