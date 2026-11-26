@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Files/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="src/Wpf.Hosting/Wpf.Hosting.csproj" />
+  <Project Path="src/Wpf.Interaction/Wpf.Interaction.csproj" />
+  <Project Path="src/Wpf.Navigation/Wpf.Navigation.csproj" />
+  <Project Path="src/Wpf.Sample/Wpf.Sample.csproj" />
+</Solution>

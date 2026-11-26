@@ -4,7 +4,7 @@ using static SampleApp.GuessingResult;
 
 namespace SampleApp;
 
-public sealed class GuessingApiTest : IAsyncDisposable
+public sealed class GuessingApiTest(ITestContextAccessor context) : IAsyncDisposable
 {
     #region state
 
@@ -15,6 +15,7 @@ public sealed class GuessingApiTest : IAsyncDisposable
     private Uri? _locationHeader;
     private GuessingResult? _guessResult;
 
+    private CancellationToken TestCancellationToken => context.Current.CancellationToken;
     private HttpClient Client => _bootstrapper.Client;
     private IGuessingService Service => _bootstrapper.GetRequiredService<IGuessingService>();
 
@@ -83,14 +84,14 @@ public sealed class GuessingApiTest : IAsyncDisposable
     private async Task When_Client_PostGuess(int value)
     {
         var builder = new UriBuilder { Path = $"guesses/{_id}", };
-        var dto = new GuessDto { Value = value, };
+        var dto = new GuessDto(value);
 
-        using var response = await Client.PostAsJsonAsync(builder.Uri, dto);
+        using var response = await Client.PostAsJsonAsync(builder.Uri, dto, TestCancellationToken);
 
         _statusCode = response.StatusCode;
         if (response.IsSuccessStatusCode)
         {
-            _guessResult = await response.Content.ReadFromJsonAsync<GuessingResult?>();
+            _guessResult = await response.Content.ReadFromJsonAsync<GuessingResult?>(TestCancellationToken);
         }
     }
 
@@ -98,7 +99,7 @@ public sealed class GuessingApiTest : IAsyncDisposable
     {
         var builder = new UriBuilder { Path = "guesses", };
 
-        using var response = await Client.PostAsync(builder.Uri, null);
+        using var response = await Client.PostAsync(builder.Uri, null, TestCancellationToken);
 
         _statusCode = response.StatusCode;
         _locationHeader = response.Headers.Location;

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <IsPublishable>true</IsPublishable>
     <UseWPF>true</UseWPF>
     <StartupObject>Wpf.Sample.Programme</StartupObject>
   </PropertyGroup>

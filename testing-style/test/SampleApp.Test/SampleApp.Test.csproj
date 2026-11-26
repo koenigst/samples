@@ -1,16 +1,36 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
     <RootNamespace>SampleApp</RootNamespace>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="Xunit.v3.Parallelization">
+      <Mode>Xunit.Sdk.ParallelMode.All</Mode>
+      <Mode_IsLiteral>true</Mode_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="InjectedTests.AspNetCore.Mvc.Testing" />
     <PackageReference Include="InjectedTests.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SampleApp\SampleApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="InjectedTests" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
 </Project>

@@ -12,21 +12,19 @@ public sealed class SampleAppHost
     private static void Configure(IWebHostBuilder builder)
     {
         builder
-            .ConfigureServices(Configure)
+            .ConfigureServices(s => s.AddApp())
             .Configure(Configure);
-    }
-
-    private static void Configure(IServiceCollection services)
-    {
-        services
-            .AddApp()
-            .AddAppInfrastructure();
     }
 
     private static void Configure(IApplicationBuilder builder)
     {
         builder
             .UseRouting()
-            .UseEndpoints(e => e.MapControllers());
+            .UseEndpoints(Configure);
+    }
+
+    private static void Configure(IEndpointRouteBuilder builder)
+    {
+        builder.MapGuessingApi();
     }
 }

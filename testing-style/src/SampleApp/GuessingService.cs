@@ -2,26 +2,19 @@ using System.Collections.Concurrent;
 
 namespace SampleApp;
 
-internal sealed class GuessingService : IGuessingService
+internal sealed class GuessingService(Random random) : IGuessingService
 {
     private const int MaxValue = 10;
     private const int MaxGuesses = 3;
 
     private readonly ConcurrentDictionary<Guid, GuessingState> _guesses = new();
 
-    private readonly Random _random;
-
-    public GuessingService(Random random)
-    {
-        _random = random;
-    }
-
     public Guid Start()
     {
         while (true)
         {
             var id = Guid.NewGuid();
-            var value = _random.Next(MaxValue);
+            var value = random.Next(MaxValue);
             var state = new GuessingState(value, MaxGuesses);
             if (_guesses.TryAdd(id, state))
             {
@@ -57,4 +50,6 @@ internal sealed class GuessingService : IGuessingService
             ? GuessingResult.Fail
             : null;
     }
+
+    private sealed record GuessingState(int Value, int Remaining);
 }
