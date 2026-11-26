@@ -9,14 +9,17 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- Include commonly used packages. -->
+  <!-- Be more lenient with code analysis in tests. -->
+  <PropertyGroup>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+
+  <!-- Run tests with full parallelization. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit.v3" />
-    <PackageReference Include="xunit.runner.visualstudio" >
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
+    <AssemblyAttribute Include="Xunit.v3.Parallelization">
+      <Mode>Xunit.Sdk.ParallelMode.All</Mode>
+      <Mode_IsLiteral>true</Mode_IsLiteral>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <!-- Add usings for commonly used test namespaces -->

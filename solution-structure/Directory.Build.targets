@@ -2,4 +2,9 @@
 <!-- Contains common derived project configuration (see https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-by-directory#directorybuildprops-and-directorybuildtargets) -->
 <Project>
 
+  <!-- Projects need to opt-in to publishing. -->
+  <PropertyGroup>
+    <IsPublishable Condition="'$(IsPublishable)' == ''">false</IsPublishable>
+  </PropertyGroup>
+
 </Project>

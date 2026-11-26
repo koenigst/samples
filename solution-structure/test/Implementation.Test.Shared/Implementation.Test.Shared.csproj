@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Contains test helpers shared between test projects, but no tests. -->
+  <PropertyGroup>
+    <IsSharedTestLibrary>true</IsSharedTestLibrary>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Implementation\Implementation.csproj" />
+  </ItemGroup>
+
+</Project>

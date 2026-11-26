@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Files/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Files/test/">
+    <File Path="test/Directory.Build.props" />
+    <File Path="test/Directory.Build.targets" />
+  </Folder>
+  <Project Path="src/Implementation/Implementation.csproj" />
+  <Project Path="test/Implementation.Test.Shared/Implementation.Test.Shared.csproj" />
+  <Project Path="test/Implementation.Test/Implementation.Test.csproj" />
+</Solution>

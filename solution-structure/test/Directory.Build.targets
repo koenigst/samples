@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contains common derived test project configuration (see https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-by-directory#directorybuildprops-and-directorybuildtargets) -->
+<Project>
+
+  <!-- Import the next level of configuration as the project only imports the closest file (see https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-by-directory#use-case-multi-level-merging). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Shared test libraries (opt-in via IsSharedTestLibrary) contain helpers but no tests. -->
+  <PropertyGroup>
+    <IsSharedTestLibrary Condition="'$(IsSharedTestLibrary)' == ''">false</IsSharedTestLibrary>
+  </PropertyGroup>
+
+  <Choose>
+    <When Condition="'$(IsSharedTestLibrary)' == 'true'">
+      <PropertyGroup>
+        <_DefaultTestRootNamespaceSuffix>.Test.Shared</_DefaultTestRootNamespaceSuffix>
+      </PropertyGroup>
+
+      <ItemGroup>
+        <PackageReference Include="xunit.v3.assert" />
+        <PackageReference Include="xunit.v3.extensibility.core" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <!-- Test projects are executables running on Microsoft.Testing.Platform (see global.json). -->
+      <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <IsTestProject>true</IsTestProject>
+        <_DefaultTestRootNamespaceSuffix>.Test</_DefaultTestRootNamespaceSuffix>
+      </PropertyGroup>
+
+      <ItemGroup>
+        <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+        <PackageReference Include="xunit.v3" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
+
+  <!-- Tests share the root namespace of the code under test. -->
+  <PropertyGroup>
+    <TestRootNamespaceSuffix Condition="'$(TestRootNamespaceSuffix)' == ''">$(_DefaultTestRootNamespaceSuffix)</TestRootNamespaceSuffix>
+    <RootNamespace Condition="$(RootNamespace.EndsWith($(TestRootNamespaceSuffix)))">$(RootNamespace.Substring(0, $([MSBuild]::Subtract($(RootNamespace.Length), $(TestRootNamespaceSuffix.Length)))))</RootNamespace>
+  </PropertyGroup>
+
+</Project>

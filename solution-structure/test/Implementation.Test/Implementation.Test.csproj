@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Implementation\Implementation.csproj" />
+    <ProjectReference Include="..\Implementation.Test.Shared\Implementation.Test.Shared.csproj" />
   </ItemGroup>
 
 </Project>
